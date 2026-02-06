@@ -1,0 +1,14 @@
+# 동영상 파일 (용량이 크므로 제외)
+*.mp4
+
+# 이미지 파일
+*.png
+
+# 중첩된 git 저장소 (별도 프로젝트)
+my-video/my-video/
+
+# node_modules
+node_modules/
+
+# 시스템 파일
+nul

@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>오늘의 사주 - 나를 알아가는 시간</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background: linear-gradient(180deg, #fdf6f9 0%, #f5e6f0 50%, #e8daf1 100%);
+            min-height: 100vh;
+            color: #4a4a4a;
+            line-height: 1.8;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 20px;
+            padding-bottom: 40px;
+        }
+
+        /* 입력 폼 */
+        .input-section {
+            padding: 30px 0;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .logo h1 {
+            font-size: 1.6em;
+            font-weight: 500;
+            color: #8b6b9e;
+            letter-spacing: -0.5px;
+        }
+
+        .logo p {
+            font-size: 0.9em;
+            color: #a89bb0;
+            margin-top: 5px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.85);
+            border-radius: 24px;
+            padding: 28px 24px;
+            box-shadow: 0 4px 20px rgba(180, 150, 200, 0.15);
+            backdrop-filter: blur(10px);
+            margin-bottom: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85em;
+            font-weight: 500;
+            color: #8b6b9e;
+            margin-bottom: 8px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1.5px solid #e8daf1;
+            border-radius: 14px;
+            font-size: 1em;
+            font-family: inherit;
+            color: #4a4a4a;
+            background: #fff;
+            transition: all 0.3s;
+            -webkit-appearance: none;
+        }
+
+        input::placeholder {
+            color: #c4b5ce;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #c9a6d8;
+            box-shadow: 0 0 0 3px rgba(201, 166, 216, 0.2);
+        }
+
+        .gender-btns {
+            display: flex;
+            gap: 10px;
+        }
+
+        .gender-btn {
+            flex: 1;
+            padding: 14px;
+            border: 1.5px solid #e8daf1;
+            border-radius: 14px;
+            background: #fff;
+            font-size: 0.95em;
+            color: #8b6b9e;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .gender-btn.active {
+            background: linear-gradient(135deg, #d4a5e8 0%, #c9a6d8 100%);
+            border-color: transparent;
+            color: #fff;
+        }
+
+        .gender-btn:hover:not(.active) {
+            border-color: #c9a6d8;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #c9a6d8 0%, #a88bc3 100%);
+            border: none;
+            border-radius: 16px;
+            font-size: 1.05em;
+            font-weight: 500;
+            font-family: inherit;
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(168, 139, 195, 0.3);
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(168, 139, 195, 0.4);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        /* 결과 섹션 */
+        .result-section {
+            display: none;
+            padding: 20px 0;
+        }
+
+        .result-section.active {
+            display: block;
+        }
+
+        .result-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .result-header .icon {
+            font-size: 2.5em;
+            margin-bottom: 12px;
+        }
+
+        .result-header h2 {
+            font-size: 1.4em;
+            font-weight: 500;
+            color: #8b6b9e;
+        }
+
+        .result-header .birth-info {
+            font-size: 0.85em;
+            color: #a89bb0;
+            margin-top: 6px;
+        }
+
+        /* 사주 차트 */
+        .saju-chart {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .pillar {
+            text-align: center;
+            flex: 1;
+            max-width: 72px;
+        }
+
+        .pillar-label {
+            font-size: 0.75em;
+            color: #a89bb0;
+            margin-bottom: 6px;
+        }
+
+        .pillar-box {
+            background: #fff;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(180, 150, 200, 0.1);
+        }
+
+        .pillar-top, .pillar-bottom {
+            padding: 12px 8px;
+            font-size: 1.3em;
+            font-weight: 500;
+        }
+
+        .pillar-top {
+            background: linear-gradient(180deg, #faf5fc 0%, #f3eaf7 100%);
+        }
+
+        .pillar-bottom {
+            background: #fff;
+        }
+
+        .wood { color: #6abf69; }
+        .fire { color: #e57373; }
+        .earth { color: #d4a05a; }
+        .metal { color: #90a4ae; }
+        .water { color: #64b5f6; }
+
+        /* 오행 분포 */
+        .element-dist {
+            display: flex;
+            justify-content: space-around;
+            padding: 16px 10px;
+        }
+
+        .element-item {
+            text-align: center;
+        }
+
+        .element-circle {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #fff;
+            margin: 0 auto 6px;
+        }
+
+        .element-circle.wood-bg { background: linear-gradient(135deg, #81c784, #66bb6a); }
+        .element-circle.fire-bg { background: linear-gradient(135deg, #ef9a9a, #e57373); }
+        .element-circle.earth-bg { background: linear-gradient(135deg, #e6c97a, #d4a05a); }
+        .element-circle.metal-bg { background: linear-gradient(135deg, #b0bec5, #90a4ae); }
+        .element-circle.water-bg { background: linear-gradient(135deg, #90caf9, #64b5f6); }
+
+        .element-name {
+            font-size: 0.75em;
+            color: #a89bb0;
+        }
+
+        /* 섹션 카드 */
+        .section-card {
+            background: rgba(255, 255, 255, 0.85);
+            border-radius: 20px;
+            padding: 24px 20px;
+            margin-bottom: 14px;
+            box-shadow: 0 2px 15px rgba(180, 150, 200, 0.1);
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.05em;
+            font-weight: 600;
+            color: #7a5c8a;
+            margin-bottom: 14px;
+        }
+
+        .section-title .icon {
+            font-size: 1.2em;
+        }
+
+        .section-content {
+            font-size: 0.92em;
+            color: #5a5a5a;
+            line-height: 1.85;
+        }
+
+        .section-content p {
+            margin-bottom: 14px;
+        }
+
+        .section-content p:last-child {
+            margin-bottom: 0;
+        }
+
+        .highlight {
+            background: linear-gradient(180deg, transparent 60%, rgba(201, 166, 216, 0.3) 60%);
+            padding: 0 2px;
+        }
+
+        /* 푸터 */
+        .footer {
+            text-align: center;
+            padding: 30px 20px;
+        }
+
+        .restart-btn {
+            padding: 14px 32px;
+            background: #fff;
+            border: 1.5px solid #e8daf1;
+            border-radius: 30px;
+            font-size: 0.95em;
+            font-family: inherit;
+            color: #8b6b9e;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .restart-btn:hover {
+            background: #f8f3fa;
+            border-color: #c9a6d8;
+        }
+
+        .credit {
+            margin-top: 20px;
+            font-size: 0.8em;
+            color: #b8a8c0;
+        }
+
+        /* 애니메이션 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-card {
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        .section-card:nth-child(1) { animation-delay: 0.1s; }
+        .section-card:nth-child(2) { animation-delay: 0.15s; }
+        .section-card:nth-child(3) { animation-delay: 0.2s; }
+        .section-card:nth-child(4) { animation-delay: 0.25s; }
+        .section-card:nth-child(5) { animation-delay: 0.3s; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 입력 폼 -->
+        <div class="input-section" id="inputSection">
+            <div class="logo">
+                <div class="logo-icon">🔮</div>
+                <h1>오늘의 사주</h1>
+                <p>나를 알아가는 작은 시간</p>
+            </div>
+
+            <div class="card">
+                <div class="form-group">
+                    <label>이름</label>
+                    <input type="text" id="name" placeholder="이름을 입력해주세요">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>생년</label>
+                        <input type="number" id="year" placeholder="1999">
+                    </div>
+                    <div class="form-group">
+                        <label>월</label>
+                        <select id="month">
+                            <option value="">선택</option>
+                            <option value="1">1월</option>
+                            <option value="2">2월</option>
+                            <option value="3">3월</option>
+                            <option value="4">4월</option>
+                            <option value="5">5월</option>
+                            <option value="6">6월</option>
+                            <option value="7">7월</option>
+                            <option value="8">8월</option>
+                            <option value="9">9월</option>
+                            <option value="10">10월</option>
+                            <option value="11">11월</option>
+                            <option value="12">12월</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>일</label>
+                        <input type="number" id="day" placeholder="15">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>태어난 시간</label>
+                    <select id="hour">
+                        <option value="">선택해주세요</option>
+                        <option value="0">자시 (23:30~01:30)</option>
+                        <option value="1">축시 (01:30~03:30)</option>
+                        <option value="2">인시 (03:30~05:30)</option>
+                        <option value="3">묘시 (05:30~07:30)</option>
+                        <option value="4">진시 (07:30~09:30)</option>
+                        <option value="5">사시 (09:30~11:30)</option>
+                        <option value="6">오시 (11:30~13:30)</option>
+                        <option value="7">미시 (13:30~15:30)</option>
+                        <option value="8">신시 (15:30~17:30)</option>
+                        <option value="9">유시 (17:30~19:30)</option>
+                        <option value="10">술시 (19:30~21:30)</option>
+                        <option value="11">해시 (21:30~23:30)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>성별</label>
+                    <div class="gender-btns">
+                        <div class="gender-btn active" data-value="female" onclick="selectGender(this)">👩 여성</div>
+                        <div class="gender-btn" data-value="male" onclick="selectGender(this)">👨 남성</div>
+                    </div>
+                </div>
+            </div>
+
+            <button class="submit-btn" onclick="analyzeSaju()">✨ 내 사주 알아보기</button>
+        </div>
+
+        <!-- 결과 섹션 -->
+        <div class="result-section" id="resultSection">
+            <div class="result-header">
+                <div class="icon">🌙</div>
+                <h2 id="userName">회원님의 사주</h2>
+                <div class="birth-info" id="birthInfo"></div>
+            </div>
+
+            <div class="card">
+                <div class="saju-chart" id="sajuChart"></div>
+                <div class="element-dist" id="elementDist"></div>
+            </div>
+
+            <div id="analysisContent"></div>
+
+            <div class="footer">
+                <button class="restart-btn" onclick="restart()">🔄 다시 분석하기</button>
+                <div class="credit">✨ 재미로 보는 사주풀이 ✨</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 기본 데이터
+        const heavenlyStems = ['갑', '을', '병', '정', '무', '기', '경', '신', '임', '계'];
+        const earthlyBranches = ['자', '축', '인', '묘', '진', '사', '오', '미', '신', '유', '술', '해'];
+        const animals = ['쥐', '소', '호랑이', '토끼', '용', '뱀', '말', '양', '원숭이', '닭', '개', '돼지'];
+        const hourNames = ['자시', '축시', '인시', '묘시', '진시', '사시', '오시', '미시', '신시', '유시', '술시', '해시'];
+
+        const elements = {
+            '갑': '목', '을': '목', '병': '화', '정': '화', '무': '토',
+            '기': '토', '경': '금', '신': '금', '임': '수', '계': '수',
+            '자': '수', '축': '토', '인': '목', '묘': '목', '진': '토',
+            '사': '화', '오': '화', '미': '토', '신': '금', '유': '금',
+            '술': '토', '해': '수'
+        };
+
+        const elementClass = { '목': 'wood', '화': 'fire', '토': 'earth', '금': 'metal', '수': 'water' };
+        const elementEmoji = { '목': '🌳', '화': '🔥', '토': '🌍', '금': '⚔️', '수': '💧' };
+
+        let selectedGender = 'female';
+
+        function selectGender(el) {
+            document.querySelectorAll('.gender-btn').forEach(btn => btn.classList.remove('active'));
+            el.classList.add('active');
+            selectedGender = el.dataset.value;
+        }
+
+        function getYearPillar(year) {
+            return { stem: heavenlyStems[(year - 4) % 10], branch: earthlyBranches[(year - 4) % 12] };
+        }
+
+        function getMonthPillar(year, month, day) {
+            const solarTermDays = [6, 4, 6, 5, 6, 6, 7, 8, 8, 9, 8, 7];
+            let adjustedMonth = day < solarTermDays[month - 1] ? (month - 1 || 12) : month;
+            const yearStem = (year - 4) % 10;
+            const monthStemBase = (yearStem % 5) * 2;
+            return {
+                stem: heavenlyStems[(monthStemBase + adjustedMonth - 1) % 10],
+                branch: earthlyBranches[(adjustedMonth + 1) % 12]
+            };
+        }
+
+        function getDayPillar(year, month, day) {
+            const baseDate = new Date(1900, 0, 31);
+            const targetDate = new Date(year, month - 1, day);
+            const diffDays = Math.floor((targetDate - baseDate) / (1000 * 60 * 60 * 24));
+            return {
+                stem: heavenlyStems[((diffDays % 10) + 10) % 10],
+                branch: earthlyBranches[((diffDays % 12) + 12) % 12]
+            };
+        }
+
+        function getHourPillar(dayStem, hour) {
+            const dayStemIndex = heavenlyStems.indexOf(dayStem);
+            return {
+                stem: heavenlyStems[((dayStemIndex % 5) * 2 + hour) % 10],
+                branch: earthlyBranches[hour]
+            };
+        }
+
+        function countElements(pillars) {
+            const count = { '목': 0, '화': 0, '토': 0, '금': 0, '수': 0 };
+            pillars.forEach(p => {
+                count[elements[p.stem]]++;
+                count[elements[p.branch]]++;
+            });
+            return count;
+        }
+
+        // 오행 관계
+        function getOutput(el) { return { '목': '화', '화': '토', '토': '금', '금': '수', '수': '목' }[el]; }
+        function getWealth(el) { return { '목': '토', '화': '금', '토': '수', '금': '목', '수': '화' }[el]; }
+        function getOfficer(el) { return { '목': '금', '화': '수', '토': '목', '금': '화', '수': '토' }[el]; }
+        function getResource(el) { return { '목': '수', '화': '목', '토': '화', '금': '토', '수': '금' }[el]; }
+
+        // 분석 생성
+        function generateAnalysis(name, pillars, elCount, gender) {
+            const dayStem = pillars[2].stem;
+            const dayBranch = pillars[2].branch;
+            const dayEl = elements[dayStem];
+
+            const sorted = Object.entries(elCount).sort((a, b) => b[1] - a[1]);
+            const dominant = sorted[0][0];
+            const lacking = sorted.filter(e => e[1] === 0).map(e => e[0]);
+            const weak = sorted.filter(e => e[1] <= 1).map(e => e[0]);
+
+            const hasFood = elCount[getOutput(dayEl)] >= 1;
+            const hasWealth = elCount[getWealth(dayEl)] >= 1;
+            const hasResource = elCount[getResource(dayEl)] >= 2;
+
+            const sections = [];
+
+            // 1. 총평
+            sections.push({
+                icon: '🌟',
+                title: '한 줄로 보는 나',
+                content: getSummary(name, dayStem, dayEl, elCount, hasFood, hasResource)
+            });
+
+            // 2. 성격
+            sections.push({
+                icon: '💜',
+                title: '나의 성격과 매력',
+                content: getPersonality(name, dayStem, dayEl, elCount, hasResource)
+            });
+
+            // 3. 연애
+            sections.push({
+                icon: '💕',
+                title: '연애 스타일 & 이상형',
+                content: getLove(name, dayStem, dayBranch, dayEl, gender, lacking)
+            });
+
+            // 4. 재물
+            sections.push({
+                icon: '💰',
+                title: '재물운과 돈 관리',
+                content: getWealth2(name, dayEl, dayBranch, elCount, hasWealth)
+            });
+
+            // 5. 직업
+            sections.push({
+                icon: '✨',
+                title: '적성과 진로',
+                content: getCareer(name, dayEl, elCount, hasFood)
+            });
+
+            // 6. 건강
+            sections.push({
+                icon: '🌿',
+                title: '건강 & 셀프케어',
+                content: getHealth(name, dayEl, elCount, lacking)
+            });
+
+            // 7. 행운
+            sections.push({
+                icon: '🍀',
+                title: '행운의 키워드',
+                content: getLucky(name, dayEl, lacking, weak)
+            });
+
+            // 8. 조언
+            sections.push({
+                icon: '💌',
+                title: `${name}님에게 전하는 말`,
+                content: getAdvice(name, dayStem, dayEl, lacking, hasFood)
+            });
+
+            return sections;
+        }
+
+        function getSummary(name, stem, el, elCount, hasFood, hasResource) {
+            const stemDesc = {
+                '갑': '곧은 소나무처럼 당당하고 진취적인',
+                '을': '부드러운 꽃처럼 유연하고 감성적인',
+                '병': '밝은 태양처럼 따뜻하고 열정적인',
+                '정': '은은한 촛불처럼 섬세하고 따스한',
+                '무': '든든한 산처럼 믿음직하고 포용력 있는',
+                '기': '기름진 대지처럼 온화하고 헌신적인',
+                '경': '빛나는 보석처럼 날카롭고 결단력 있는',
+                '신': '정교한 세공품처럼 섬세하고 세련된',
+                '임': '넓은 바다처럼 지혜롭고 포용력 있는',
+                '계': '맑은 이슬처럼 순수하고 직관적인'
+            };
+
+            let text = `<p><span class="highlight">${name}님은 ${stemDesc[stem]} 사람</span>이에요. `;
+
+            if (hasResource && !hasFood) {
+                text += `생각이 깊고 신중한 편이라, 머릿속에 아이디어는 가득한데 막상 실행으로 옮기는 게 어려울 때가 있죠. "아 이거 해야 하는데..." 하면서 미루다가 타이밍 놓친 적 많지 않나요? 😅</p>`;
+            } else if (hasFood) {
+                text += `표현력이 좋고 창의적인 편이에요. 생각한 것을 밖으로 표현하는 데 거리낌이 없고, 자기만의 스타일이 확실한 분이에요! ✨</p>`;
+            } else {
+                text += `내면에 강한 에너지를 품고 있는 분이에요. 겉으로는 차분해 보여도 속은 열정으로 가득하답니다 🔥</p>`;
+            }
+
+            return text;
+        }
+
+        function getPersonality(name, stem, el, elCount, hasResource) {
+            const traits = {
+                '갑': ['리더십', '추진력', '정직함'],
+                '을': ['적응력', '센스', '부드러움'],
+                '병': ['긍정', '열정', '사교성'],
+                '정': ['섬세함', '집중력', '따뜻함'],
+                '무': ['신뢰감', '포용력', '듬직함'],
+                '기': ['배려심', '성실함', '현실감각'],
+                '경': ['결단력', '의리', '카리스마'],
+                '신': ['완벽주의', '미적감각', '예리함'],
+                '임': ['지혜', '창의력', '대범함'],
+                '계': ['직관력', '감수성', '영리함']
+            };
+
+            let text = `<p>${name}님의 대표 키워드는 <span class="highlight">${traits[stem].join(', ')}</span>이에요.</p>`;
+
+            if (el === '토') {
+                text += `<p>기본적으로 사람들에게 편안한 인상을 주는 타입이에요. 친구들 사이에서 "너 진짜 듬직하다"라는 말 들어본 적 있죠? 다만 가끔 너무 신중해서 결정이 느리다는 소리도 들을 수 있어요.</p>`;
+            } else if (el === '화') {
+                text += `<p>에너지가 넘치고 주변 분위기를 밝게 만드는 타입! 하지만 가끔 급한 성격 때문에 실수할 때도 있으니, 한 템포 쉬어가는 여유도 필요해요 💫</p>`;
+            } else if (el === '목') {
+                text += `<p>성장과 발전을 추구하는 타입이에요. 새로운 것에 도전하는 걸 좋아하고, 자기 발전에 진심인 편이죠! 다만 고집이 좀 있어서 가끔 부딪힐 때도 있어요 😉</p>`;
+            } else if (el === '금') {
+                text += `<p>예리하고 판단력이 좋은 타입이에요. 정리정돈도 잘하고 완벽주의 기질이 있죠. 가끔 자기한테도 남한테도 엄격할 수 있으니, 조금 느슨해져도 괜찮아요 💕</p>`;
+            } else {
+                text += `<p>적응력이 뛰어나고 눈치가 빠른 타입이에요. 상황 파악을 잘 하고 지혜롭게 대처하는 편이죠. 다만 생각이 많아서 가끔 결정장애가 올 수 있어요 🤔</p>`;
+            }
+
+            if (hasResource) {
+                text += `<p>인성이 강해서 공부 머리가 있고 자격증 취득에 유리한 편이에요. 뭔가를 배우고 익히는 능력이 좋으니, 관심 있는 분야가 있다면 도전해보세요! 📚</p>`;
+            }
+
+            return text;
+        }
+
+        function getLove(name, stem, branch, el, gender, lacking) {
+            let text = '';
+
+            const loveStyle = {
+                '갑': '한번 좋아하면 직진하는 타입! 솔직하게 표현하고 당당하게 어필해요.',
+                '을': '분위기에 민감하고 센스 있게 다가가는 타입. 밀당보다는 자연스러운 흐름을 좋아해요.',
+                '병': '연애할 때 올인하는 스타일! 좋으면 티가 확 나고, 상대방한테 진심으로 다가가요.',
+                '정': '조용하지만 깊은 사랑을 하는 타입. 표현은 서툴지만 행동으로 보여주는 편이에요.',
+                '무': '믿음직하고 안정적인 연애를 추구해요. 가볍게 만나는 건 잘 못하는 타입.',
+                '기': '헌신적이고 상대를 잘 챙겨주는 스타일. 가끔 너무 맞춰주다가 지칠 수 있어요.',
+                '경': '연애에서도 주도적인 편이에요. 확실한 관계를 좋아하고, 애매한 건 싫어해요.',
+                '신': '이상형이 확실하고 눈이 좀 높은 편. 아무나 만나기보다 제대로 된 사람을 기다려요.',
+                '임': '자유로운 연애를 좋아해요. 구속은 싫고, 서로 존중하는 관계를 원해요.',
+                '계': '감성적이고 로맨틱한 연애를 꿈꿔요. 교감을 중요시하고 감정에 솔직해요.'
+            };
+
+            text = `<p>${loveStyle[stem]}</p>`;
+
+            if (gender === 'female') {
+                text += `<p><span class="highlight">이상형은?</span> 당신의 예민한 감성을 이해해주고, 안정감을 주는 사람이 잘 맞아요. 겉으로 화려한 것보다 내면이 단단한 사람에게 끌리는 편이에요 💜</p>`;
+            } else {
+                text += `<p><span class="highlight">이상형은?</span> 지적이면서도 포용력 있는 사람에게 끌려요. 당신의 이야기를 잘 들어주고 조용히 지지해주는 사람이 찰떡이에요!</p>`;
+            }
+
+            if (lacking.includes('수') || lacking.includes('금')) {
+                text += `<p>💡 <b>연애 팁:</b> ${lacking.includes('수') ? '수(물)' : '금(쇠)'} 기운이 강한 상대와 만나면 서로 부족한 부분을 채워주는 좋은 케미가 생겨요!</p>`;
+            }
+
+            return text;
+        }
+
+        function getWealth2(name, el, branch, elCount, hasWealth) {
+            let text = '';
+
+            if (hasWealth) {
+                text = `<p>${name}님은 <span class="highlight">돈 복이 있는 편</span>이에요! 재물을 모으고 관리하는 능력이 타고났어요. 푼돈도 허투루 쓰지 않고, 알뜰하게 모으는 스타일이죠 💰</p>`;
+            } else {
+                text = `<p>돈보다는 가치나 경험에 더 끌리는 타입이에요. 재물운이 나쁜 건 아니고, 돈을 쫓기보다 실력을 쌓다 보면 자연스럽게 따라오는 스타일!</p>`;
+            }
+
+            if (el === '토') {
+                text += `<p><span class="highlight">추천 재테크:</span> 부동산, 적금처럼 안정적이고 장기적인 투자가 잘 맞아요. 코인이나 단타는 심장에 안 좋을 수 있어요 😅</p>`;
+            } else if (el === '수') {
+                text += `<p><span class="highlight">추천 재테크:</span> 유동적인 자금 운용에 능해요. 다만 충동구매 주의! 카드값 폭탄 조심하세요 💳</p>`;
+            } else {
+                text += `<p><span class="highlight">추천 재테크:</span> 관심 있는 분야에 소액 투자하면서 공부하는 게 좋아요. 무리한 투자보다 꾸준한 저축이 답이에요!</p>`;
+            }
+
+            return text;
+        }
+
+        function getCareer(name, el, elCount, hasFood) {
+            const careerByEl = {
+                '목': { fields: '교육, 콘텐츠, 패션, 스타트업, 환경', strength: '새로운 것을 기획하고 성장시키는 일' },
+                '화': { fields: '미디어, 엔터테인먼트, 마케팅, 요식업, IT', strength: '사람들 앞에서 빛나는 일' },
+                '토': { fields: '부동산, 공무원, 상담, 교육, 관리직', strength: '안정적으로 관리하고 지키는 일' },
+                '금': { fields: '금융, 법률, 의료, 뷰티, 컨설팅', strength: '정확하게 분석하고 판단하는 일' },
+                '수': { fields: '무역, 연구, 기획, IT, 크리에이티브', strength: '유연하게 아이디어를 내는 일' }
+            };
+
+            const career = careerByEl[el];
+            let text = `<p><span class="highlight">잘 맞는 분야:</span> ${career.fields}</p>`;
+            text += `<p><span class="highlight">나의 강점:</span> ${career.strength}</p>`;
+
+            if (!hasFood) {
+                text += `<p>💡 화려하게 말로 영업하는 것보다, 전문성을 쌓아서 실력으로 인정받는 게 더 맞아요. 자격증이나 전문 기술을 쌓으면 평생 무기가 돼요!</p>`;
+            } else {
+                text += `<p>💡 표현력이 좋으니 콘텐츠 크리에이터, 마케터, 강사 같은 직업도 잘 맞아요. 자신만의 브랜딩을 해보는 건 어때요? ✨</p>`;
+            }
+
+            return text;
+        }
+
+        function getHealth(name, el, elCount, lacking) {
+            const healthByEl = {
+                '목': { weak: '간, 눈, 근육', tip: '눈 건강 챙기기, 스트레칭, 분노 조절' },
+                '화': { weak: '심장, 혈관, 수면', tip: '규칙적인 수면, 카페인 줄이기, 명상' },
+                '토': { weak: '위장, 소화기, 피부', tip: '규칙적인 식사, 과식 금지, 스킨케어' },
+                '금': { weak: '폐, 호흡기, 피부', tip: '호흡 운동, 건조함 주의, 충분한 수분' },
+                '수': { weak: '신장, 허리, 관절', tip: '하체 운동, 물 많이 마시기, 냉기 주의' }
+            };
+
+            const health = healthByEl[el];
+            let text = `<p><span class="highlight">주의할 부위:</span> ${health.weak}</p>`;
+            text += `<p><span class="highlight">셀프케어 팁:</span> ${health.tip}</p>`;
+
+            if (lacking.includes('수')) {
+                text += `<p>💧 수 기운이 부족해서 몸이 건조해지기 쉬워요. 물 많이 마시고, 가습기 필수!</p>`;
+            }
+            if (lacking.includes('금')) {
+                text += `<p>🌬️ 금 기운이 부족해서 호흡기나 피부가 예민할 수 있어요. 공기청정기 추천!</p>`;
+            }
+
+            text += `<p>스트레스가 쌓이면 몸에 바로 나타나는 타입이에요. 운동이나 취미로 풀어주는 게 중요해요 🧘‍♀️</p>`;
+
+            return text;
+        }
+
+        function getLucky(name, el, lacking, weak) {
+            const luckyData = {
+                '목': { color: '초록, 청록', num: '3, 8', dir: '동쪽', item: '식물, 나무 소품' },
+                '화': { color: '빨강, 보라', num: '2, 7', dir: '남쪽', item: '캔들, 조명' },
+                '토': { color: '노랑, 베이지', num: '5, 10', dir: '중앙', item: '도자기, 크리스탈' },
+                '금': { color: '흰색, 골드', num: '4, 9', dir: '서쪽', item: '메탈 악세서리' },
+                '수': { color: '검정, 파랑', num: '1, 6', dir: '북쪽', item: '수족관, 분수' }
+            };
+
+            let needed = lacking.length > 0 ? lacking[0] : weak.find(e => e !== el) || el;
+            const lucky = luckyData[needed];
+
+            let text = `<p>💜 <b>행운의 색:</b> ${lucky.color}</p>`;
+            text += `<p>✨ <b>행운의 숫자:</b> ${lucky.num}</p>`;
+            text += `<p>🧭 <b>좋은 방향:</b> ${lucky.dir}</p>`;
+            text += `<p>🎁 <b>개운 아이템:</b> ${lucky.item}</p>`;
+
+            if (lacking.length > 0) {
+                text += `<p>💡 ${lacking[0]} 기운이 부족하니, ${lucky.color} 계열 옷이나 소품을 활용해보세요!</p>`;
+            }
+
+            return text;
+        }
+
+        function getAdvice(name, stem, el, lacking, hasFood) {
+            let text = `<p>${name}님, 당신은 이미 충분히 매력적인 사람이에요. 다만 가끔 자기 자신을 너무 몰아붙이거나, 완벽하려고 애쓰다가 지칠 때가 있죠.</p>`;
+
+            if (!hasFood) {
+                text += `<p><span class="highlight">"일단 해보자!"</span>를 올해의 모토로 삼아보세요. 완벽한 타이밍은 없어요. 고민할 시간에 한 발 내딛는 게 훨씬 나아요 👟</p>`;
+            } else {
+                text += `<p>당신의 표현력과 창의성은 정말 큰 무기예요. 다만 가끔은 속도를 늦추고 깊이 생각하는 시간도 필요해요 🌙</p>`;
+            }
+
+            if (lacking.length > 0) {
+                text += `<p>부족한 ${lacking.join(', ')} 기운은 작은 습관으로 채워갈 수 있어요. 오늘 하루, 작은 것 하나라도 실천해보는 건 어때요? 💪</p>`;
+            }
+
+            text += `<p style="margin-top: 16px; padding: 14px; background: #f8f3fa; border-radius: 12px; text-align: center;">"나답게, 내 속도로, 천천히 빛나면 돼요 ✨"</p>`;
+
+            return text;
+        }
+
+        function analyzeSaju() {
+            const name = document.getElementById('name').value.trim() || '회원';
+            const year = parseInt(document.getElementById('year').value);
+            const month = parseInt(document.getElementById('month').value);
+            const day = parseInt(document.getElementById('day').value);
+            const hour = document.getElementById('hour').value;
+
+            if (!year || !month || !day || hour === '') {
+                alert('생년월일시를 모두 입력해주세요 🙏');
+                return;
+            }
+
+            const hourNum = parseInt(hour);
+
+            // 사주 계산
+            const yearP = getYearPillar(year);
+            const monthP = getMonthPillar(year, month, day);
+            const dayP = getDayPillar(year, month, day);
+            const hourP = getHourPillar(dayP.stem, hourNum);
+            const pillars = [yearP, monthP, dayP, hourP];
+            const elCount = countElements(pillars);
+
+            // 차트 렌더링
+            const labels = ['년주', '월주', '일주', '시주'];
+            let chartHtml = '';
+            pillars.forEach((p, i) => {
+                chartHtml += `
+                    <div class="pillar">
+                        <div class="pillar-label">${labels[i]}</div>
+                        <div class="pillar-box">
+                            <div class="pillar-top ${elementClass[elements[p.stem]]}">${p.stem}</div>
+                            <div class="pillar-bottom ${elementClass[elements[p.branch]]}">${p.branch}</div>
+                        </div>
+                    </div>
+                `;
+            });
+            document.getElementById('sajuChart').innerHTML = chartHtml;
+
+            // 오행 분포
+            let distHtml = '';
+            ['목', '화', '토', '금', '수'].forEach(el => {
+                distHtml += `
+                    <div class="element-item">
+                        <div class="element-circle ${elementClass[el]}-bg">${elCount[el]}</div>
+                        <div class="element-name">${el}</div>
+                    </div>
+                `;
+            });
+            document.getElementById('elementDist').innerHTML = distHtml;
+
+            // 분석 생성
+            const sections = generateAnalysis(name, pillars, elCount, selectedGender);
+            let analysisHtml = '';
+            sections.forEach(s => {
+                analysisHtml += `
+                    <div class="section-card">
+                        <div class="section-title">
+                            <span class="icon">${s.icon}</span>
+                            <span>${s.title}</span>
+                        </div>
+                        <div class="section-content">${s.content}</div>
+                    </div>
+                `;
+            });
+            document.getElementById('analysisContent').innerHTML = analysisHtml;
+
+            // 헤더 정보
+            document.getElementById('userName').textContent = `${name}님의 사주`;
+            document.getElementById('birthInfo').textContent = `${year}.${month.toString().padStart(2, '0')}.${day.toString().padStart(2, '0')} ${hourNames[hourNum]}`;
+
+            // 화면 전환
+            document.getElementById('inputSection').style.display = 'none';
+            document.getElementById('resultSection').classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function restart() {
+            document.getElementById('inputSection').style.display = 'block';
+            document.getElementById('resultSection').classList.remove('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
